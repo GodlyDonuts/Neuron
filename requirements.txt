@@ -1,0 +1,3 @@
+# Inference and evaluation. Only the image-file CLI needs Pillow.
+numpy>=1.26
+Pillow>=10

@@ -1,0 +1,2 @@
+*.npz binary
+demo/weights.js -diff linguist-generated=true
