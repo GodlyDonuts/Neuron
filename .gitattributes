@@ -1,2 +1,4 @@
 *.npz binary
+*.n1 binary
 demo/weights.js -diff linguist-generated=true
+demo/single-weights*.js -diff linguist-generated=true

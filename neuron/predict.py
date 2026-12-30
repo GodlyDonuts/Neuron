@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .model import Model
+from .single import ClockNeuron, Instant
 
 
 def prepare(image):
@@ -61,14 +62,26 @@ def main():
         action="store_true",
         help="Use an existing 28x28 white-on-black image unchanged.",
     )
+    parser.add_argument(
+        "--views",
+        type=int,
+        help="Stop the scanning neuron after this many views.",
+    )
     args = parser.parse_args()
     try:
         with Image.open(args.image) as image:
             x = np.asarray(image.convert("L")) if args.mnist else prepare(image)
-        scores = Model.load(args.model).scores(x)[0]
+        if args.model.suffix == ".n1":
+            digit = ClockNeuron.load(args.model).predict(x, views=args.views)[0]
+        else:
+            if args.views is not None:
+                parser.error("--views requires a clocked .n1 model")
+            with np.load(args.model, allow_pickle=False) as checkpoint:
+                kind = Instant if "order" in checkpoint else Model
+            digit = kind.load(args.model).predict(x)[0]
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
-    print(int(scores.argmax()))
+    print(int(digit))
 
 
 if __name__ == "__main__":
