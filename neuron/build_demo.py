@@ -75,7 +75,7 @@ def main():
     args.output.parent.mkdir(exist_ok=True, parents=True)
     args.output.write_text(script)
     if args.standalone:
-        write_standalone("index.html", {"weights.js": script}, args.standalone)
+        write_standalone("classifiers.html", {"weights.js": script}, args.standalone)
 
 
 def write_standalone(filename, generated, out):

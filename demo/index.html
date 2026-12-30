@@ -4,13 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f8f8f4" />
-    <title>Neuron • Handwritten digits</title>
+    <title>Neuron • 4-bit scan</title>
     <link rel="stylesheet" href="style.css" />
-    <script defer src="weights.js"></script>
+    <link rel="stylesheet" href="packed.css" />
+    <script defer src="packed-weights.js"></script>
     <script defer src="bytes.js"></script>
-    <script defer src="inference.js"></script>
+    <script defer src="single-inference.js"></script>
+    <script defer src="packed-inference.js"></script>
     <script defer src="pad.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="packed.js"></script>
   </head>
   <body>
     <main>
@@ -31,17 +33,16 @@
             </g></svg
           >Neuron
         </div>
-        <span class="meta">MNIST <span> / </span> 0 hidden neurons</span>
+        <span class="meta">MNIST <span>/</span> 4-bit scan</span>
       </header>
       <div class="lead">
         <div>
-          <h1>Draw a digit</h1>
-          <p>Write a number from 0 to 9 or try a sample.</p>
+          <h1>One neuron, ten digits</h1>
+          <p>Draw a digit or try a sample, then replay the scan.</p>
         </div>
-        <div class="picker" role="group" aria-label="Choose a classifier">
-          <button data-key="edges" aria-pressed="true">Edge pairs</button>
-          <button data-key="compact" aria-pressed="false">Compact</button>
-          <button data-key="linear" aria-pressed="false">Raw pixels</button>
+        <div class="picker" role="group" aria-label="4-bit checkpoint">
+          <button id="v50" aria-pressed="true">50 views</button>
+          <button id="v64" aria-pressed="false">64 views</button>
         </div>
       </div>
       <section class="work">
@@ -84,55 +85,78 @@
             aria-label="Examples from the training set"
           ></div>
         </div>
+
         <div class="readout">
           <div class="prediction">
             <div>
               <div class="meta">Prediction</div>
               <div id="guess" aria-live="polite">–</div>
             </div>
+            <div class="state">
+              <div class="meta">Integer state</div>
+              <output id="state"></output>
+            </div>
             <div class="preview">
               <canvas
                 width="28"
                 height="28"
                 id="preview"
-                aria-label="28 by 28 classifier input"
-              ></canvas
-              ><span>28 × 28</span>
+                aria-label="Normalized input"
+              ></canvas>
+              28 × 28
             </div>
           </div>
-          <div class="scale"><span>Digit</span><span>Softmax score</span></div>
-          <div id="scores" aria-label="Digit scores"></div>
+          <div class="scale">
+            <label for="time" id="progress">View</label>
+            <span id="updates"></span>
+          </div>
+          <canvas
+            id="trace"
+            width="1200"
+            height="246"
+            aria-label="Prediction after each view, from 9 at the top to 0 at the bottom"
+          ></canvas>
+          <input
+            id="time"
+            type="range"
+            min="1"
+            max="50"
+            value="50"
+            aria-label="Completed views"
+          />
+          <div class="controls">
+            <button id="play">Replay</button>
+            <span id="changes"></span>
+          </div>
+          <p id="explanation"></p>
         </div>
       </section>
       <section class="about">
         <div class="description">
-          <h2 id="name">Edge pairs</h2>
-          <p id="detail"></p>
+          <h2>One shared set of 784 weights</h2>
+          <p>
+            Each view shifts or slants the digit and tests ten arrangements. A
+            stronger match resets the state. At the end of each view, the last
+            decimal digit is the prediction.
+          </p>
         </div>
         <dl>
           <div>
             <dt>Test accuracy</dt>
-            <dd id="accuracy">–</dd>
+            <dd id="accuracy"></dd>
           </div>
           <div>
-            <dt>Coefficients</dt>
-            <dd id="count">–</dd>
+            <dt>Checkpoint</dt>
+            <dd>420 B</dd>
           </div>
         </dl>
       </section>
-      <details class="errors">
-        <summary id="error-count">Explore test errors</summary>
-        <p>
-          Each tile shows the dataset label → the edge-pair prediction. Select a
-          digit to compare models on it.
-        </p>
-        <div id="cases"></div>
-      </details>
       <footer>
-        Test accuracy uses 10,000 MNIST digits. Scores on your handwriting can
-        be overconfident. Everything runs on this device.
+        Accuracy uses the full selected scan on 10,000 MNIST test digits. The
+        examples above come from the training set. Sketches are centered and
+        resized locally. No data leaves your device.
       </footer>
-      <noscript>Enable JavaScript to try the offline models.</noscript>
+      <noscript>Enable JavaScript to try the offline model.</noscript>
     </main>
   </body>
 </html>

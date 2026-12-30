@@ -1,0 +1,84 @@
+.lead p {
+  max-width: 550px;
+}
+.state {
+  text-align: center;
+}
+#state {
+  display: block;
+  font: 500 clamp(18px, 2.55vw, 29px) var(--mono);
+  margin-top: 7px;
+}
+#state strong {
+  font-weight: 700;
+  color: var(--accent);
+  background: #d8f5e5;
+  border-radius: 4px;
+}
+#trace {
+  width: 100%;
+  height: auto;
+}
+#time {
+  width: 100%;
+  margin: 10px 0 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#play {
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  padding: 10px 0;
+  width: 94px;
+}
+#changes {
+  font: 500 17px var(--mono);
+  color: var(--accent);
+  flex: 1;
+}
+#explanation {
+  font-size: 15px;
+  margin-top: 16px;
+}
+.about dl {
+  gap: 24px;
+}
+@media (max-width: 710px) {
+  .about dl {
+    justify-content: start;
+    gap: 38px;
+  }
+  .tools {
+    right: 6px;
+    bottom: 6px;
+    gap: 4px;
+  }
+  .tools button {
+    min-height: 30px;
+    padding-inline: 8px;
+  }
+  #undo {
+    width: 30px;
+    padding: 0;
+  }
+  .pad {
+    max-height: 310px;
+    margin: auto;
+  }
+  .work {
+    gap: 12px;
+  }
+  .state {
+    text-align: left;
+  }
+  #trace {
+    max-height: 80px;
+  }
+}

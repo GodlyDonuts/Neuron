@@ -21,7 +21,7 @@ function raster(image, size = 28, mini = false) {
   return output;
 }
 
-// Both experiments receive exactly the same normalized sketch or sample.
+// All experiments receive exactly the same normalized sketch or sample.
 function createPad(samples, onImage) {
   const canvas = $("ink");
   const pen = canvas.getContext("2d", { willReadFrequently: true });

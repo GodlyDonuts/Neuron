@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .model import Model
+from .packed import DEFAULT_MODEL, PackedNeuron
 from .single import ClockNeuron, Instant
 
 
@@ -55,7 +56,7 @@ def main():
     parser.add_argument(
         "--model",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "models/edges.npz",
+        default=DEFAULT_MODEL,
     )
     parser.add_argument(
         "--mnist",
@@ -76,8 +77,11 @@ def main():
         else:
             if args.views is not None:
                 parser.error("--views requires a clocked .n1 model")
-            with np.load(args.model, allow_pickle=False) as checkpoint:
-                kind = Instant if "order" in checkpoint else Model
+            if args.model.suffix == ".ns":
+                kind = PackedNeuron
+            else:
+                with np.load(args.model, allow_pickle=False) as checkpoint:
+                    kind = Instant if "order" in checkpoint else Model
             digit = kind.load(args.model).predict(x)[0]
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
