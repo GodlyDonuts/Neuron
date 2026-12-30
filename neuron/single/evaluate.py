@@ -148,8 +148,10 @@ def main():
     for file in CHECKPOINTS:
         r = report(args.models / file, x, y)
         reports.append(r)
+        unit = "tick" if r["ticks"] == 1 else "ticks"
         print(
-            f"{r['name']:<10} {r['correct']:>5}/{r['count']}  {r['accuracy']:.2%}  {r['ticks']:6,d} ticks  {r['mutual_information_bits']:.3f} bits",
+            f"{r['name']:<10} {r['correct']:>5}/{r['count']}  {r['accuracy']:.2%}  "
+            f"{r['ticks']:6,d} {unit:<5}  {r['mutual_information_bits']:.3f} bits",
             flush=True,
         )
     if args.check:

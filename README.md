@@ -1,5 +1,22 @@
 # Neuron
 
+## Part 2 · One neuron total
+
+**96.09% on MNIST with one recurrent ReLU, 784 byte-sized weights and one integer of state.** The cell reads different arrangements of the raw pixels over time. When a stronger response arrives, it resets. The time since that reset gives the digit.
+
+| One-neuron experiment | Activations per image | Test accuracy |
+| --- | ---: | ---: |
+| One weighted sum and a scaled tanh | 1 | 60.39% |
+| Count since reset | 9 | 88.42% |
+| Scan with on/off connections, 114-byte file | 34,020 | 92.27% |
+| Scan with 8-bit weights, 800-byte file | 34,020 | **96.09%** |
+
+The last three reuse one physical unit. Unrolling the scan takes 34,020 successive activations. The first row is the strict one-activation result. Each row is a separate model.
+
+[Open the drawing demo locally](demo/single.html) and press **Replay** on the opening 5. The guess changes from 3 to 5 at view 69. Try moving the digit to a larger canvas to see the same cell report its location too. [Read the algorithm, proof, costs and reproduction steps](SINGLE.md) or inspect the [literal C implementation](scripts/neuron.c).
+
+## Part 1 · Zero hidden neurons
+
 **99.60% test accuracy with zero learned hidden neurons.** The best model got 9,960 of 10,000 MNIST digits right using fixed edge measurements and ten quadratic scores. A 3.06 KiB model reached 99.23%. For the strictest interpretation of the challenge, a single affine map from 784 grayscale pixels to 10 scores reached 92.48%.
 
 [Open the offline drawing demo](demo/index.html) locally to compare three models on the same sketch. No server, account, or Python installation is needed. The ten quick examples come from the training set. Expand the error gallery to inspect every edge-pair mistake on the official test set. Selecting a mistake loads the original test pixels, so you can compare classifiers on exactly the same input.

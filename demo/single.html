@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f4" />
+    <title>Neuron • One neuron, ten digits</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="single.css" />
+    <script defer src="single-weights.js"></script>
+    <script defer src="bytes.js"></script>
+    <script defer src="single-inference.js"></script>
+    <script defer src="pad.js"></script>
+    <script defer src="single.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+            <path
+              d="M5 21V7L23 21V7"
+              stroke="currentColor"
+              stroke-width="2.2"
+              fill="none"
+            />
+            <g fill="currentColor">
+              <circle cx="5" cy="7" r="4" />
+              <circle cx="23" cy="21" r="4" />
+              <circle cx="5" cy="21" r="4" />
+              <circle cx="23" cy="7" r="4" />
+            </g></svg
+          >Neuron
+        </div>
+        <span class="meta">MNIST <span> / </span> 1 neuron total</span>
+      </header>
+      <div class="lead">
+        <div>
+          <h1>One neuron, ten digits</h1>
+          <p>
+            Draw a digit or try a sample. How much time does one neuron need?
+          </p>
+        </div>
+        <div class="selector">
+          <label class="meta" for="variant">Experiment</label>
+          <select id="variant">
+            <option value="scan">Scan · 8-bit weights</option>
+            <option value="switch">Scan · on/off switches</option>
+            <option value="reset">Nine ticks</option>
+            <option value="instant">One activation</option>
+          </select>
+        </div>
+      </div>
+      <section class="work">
+        <div class="input">
+          <div class="pad">
+            <canvas
+              id="ink"
+              width="560"
+              height="560"
+              aria-label="Drawing pad. Alternatively use the sample buttons below."
+            ></canvas>
+            <span class="guide" id="guide" hidden>Draw here</span>
+            <span class="pad-label" id="source">Sample</span>
+            <div class="tools">
+              <button
+                id="undo"
+                title="Undo stroke"
+                aria-label="Undo stroke"
+                disabled
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 4 3 8l4 4M3 8h9a4 4 0 0 1 0 8H9" />
+                </svg>
+              </button>
+              <button id="clear">Clear</button>
+            </div>
+          </div>
+          <div
+            id="samples"
+            role="group"
+            aria-label="Examples from the training set"
+          ></div>
+        </div>
+
+        <div class="readout">
+          <div class="prediction">
+            <div>
+              <div class="meta">Prediction</div>
+              <div id="guess" aria-live="polite">–</div>
+            </div>
+            <div id="revisions" hidden>
+              <span class="meta">Guesses so far</span>
+              <div id="steps"></div>
+            </div>
+            <div class="preview">
+              <canvas
+                width="28"
+                height="28"
+                id="preview"
+                aria-label="28 by 28 image"
+              ></canvas>
+              <span>28 × 28</span>
+            </div>
+          </div>
+          <section class="output">
+            <div class="row-label">
+              <span class="meta">Final voltage</span
+              ><output id="number">–</output>
+            </div>
+            <p id="decode"></p>
+            <div id="budget">
+              <div class="row-label">
+                <label class="meta" for="time">Time budget</label>
+                <output for="time" id="view"></output>
+              </div>
+              <div class="range-row">
+                <button type="button" id="play">Replay</button>
+                <input
+                  id="time"
+                  aria-label="Stop after this many views"
+                  type="range"
+                  min="1"
+                  max="189"
+                  value="189"
+                />
+              </div>
+              <div class="row-label small">
+                <span id="early"></span><span id="late"></span>
+              </div>
+            </div>
+            <div id="fixed" hidden>
+              <div id="slots"></div>
+              <p id="staticInfo"></p>
+            </div>
+          </section>
+          <dl class="metrics">
+            <div>
+              <dt>Test accuracy</dt>
+              <dd id="accuracy">–</dd>
+            </div>
+            <div>
+              <dt>Ticks</dt>
+              <dd id="ticks">–</dd>
+            </div>
+            <div>
+              <dt>Model file</dt>
+              <dd id="bytes">–</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section class="explain">
+        <h2 id="name"></h2>
+        <p id="detail"></p>
+      </section>
+      <details class="errors" id="inside" open>
+        <summary>Inside the neuron</summary>
+        <div id="temporal">
+          <div class="row-label chart-title">
+            <h3 id="chartTitle"></h3>
+            <button id="jump" type="button" hidden></button>
+            <span class="key"><i></i> Reset to zero</span>
+          </div>
+          <canvas
+            id="trace"
+            width="1800"
+            height="230"
+            aria-label="Voltage after every tick of this view"
+          ></canvas>
+          <div class="range-row">
+            <label class="meta" for="tick">Inspect tick</label>
+            <input id="tick" type="range" min="1" max="180" value="1" />
+            <output id="at" for="tick"></output>
+          </div>
+          <p id="equation"></p>
+        </div>
+        <div class="maps">
+          <figure>
+            <canvas id="stimulus" width="28" height="28"></canvas>
+            <figcaption id="stimulusTitle">Input at the contacts</figcaption>
+          </figure>
+          <figure>
+            <canvas id="weights" width="28" height="28"></canvas>
+            <figcaption id="weightTitle">Same 784 weights</figcaption>
+          </figure>
+          <figure>
+            <canvas id="products" width="28" height="28"></canvas>
+            <figcaption>Signed contributions</figcaption>
+          </figure>
+        </div>
+        <p id="legend">
+          The colors show the sign and relative size of each value. Green is
+          positive and rust is negative. Each grid has its own scale.
+        </p>
+      </details>
+      <details class="errors" id="location">
+        <summary>Can the same neuron tell where the digit is?</summary>
+        <p>
+          Choose a position on a 44 × 44 canvas. The neuron visits nine
+          overlapping windows without clearing its voltage. The outline shows
+          which window it chose.
+        </p>
+        <div class="scene">
+          <div id="field">
+            <canvas
+              id="scene"
+              width="44"
+              height="44"
+              aria-label="The digit on a larger canvas"
+            ></canvas>
+            <div id="box" hidden></div>
+          </div>
+          <div>
+            <div class="row-label">
+              <div>
+                <span class="meta">Position</span>
+                <div
+                  id="positions"
+                  role="group"
+                  aria-label="Place the digit"
+                ></div>
+              </div>
+              <div class="found">
+                <span class="meta">Neuron found</span>
+                <output id="located" aria-live="polite">–</output>
+              </div>
+            </div>
+            <label class="meta" for="duration">Search time</label>
+            <select id="duration">
+              <option value="quick">Same time as one scan</option>
+              <option value="full">Full scan at every position</option>
+            </select>
+            <p id="joint"></p>
+            <p id="sceneState"></p>
+          </div>
+        </div>
+      </details>
+      <details class="errors" id="benchmark">
+        <summary>How does it perform on unseen digits?</summary>
+        <p id="testInfo"></p>
+        <figure id="history">
+          <h3>Accuracy as the same neuron runs longer</h3>
+          <canvas
+            id="curve"
+            width="1800"
+            height="310"
+            aria-label="Test accuracy by number of completed views"
+          ></canvas>
+          <figcaption id="trend"></figcaption>
+        </figure>
+        <h3>Recall by digit at full duration</h3>
+        <div id="recall"></div>
+      </details>
+      <footer>
+        MNIST · One model at a time · Runs entirely on this device. The ten
+        sample buttons use training images. Sketches are resized and centered
+        before inference.
+      </footer>
+    </main>
+  </body>
+</html>

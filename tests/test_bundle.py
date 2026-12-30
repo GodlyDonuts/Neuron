@@ -31,7 +31,9 @@ def test_saved_metrics():
 @pytest.mark.skipif(not shutil.which("node"), reason="Node.js is optional")
 def test_browser_matches_numpy():
     demo = ROOT / "demo"
-    js = (demo / "weights.js").read_text() + (demo / "inference.js").read_text()
+    js = "\n".join(
+        (demo / src).read_text() for src in ("weights.js", "bytes.js", "inference.js")
+    )
     js += """
 const examples = [...bytes(bundle.samples), ...bundle.errors.flatMap(e=>[...bytes(e.image)])];
 const scores = {};

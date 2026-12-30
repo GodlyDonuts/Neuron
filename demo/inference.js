@@ -1,8 +1,5 @@
 // NumPy-compatible scoring, with no library dependencies or network requests.
 "use strict";
-function bytes(s) {
-  return Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
-}
 
 function unpack(spec) {
   const weight = new Float32Array(bytes(spec.weight).buffer);

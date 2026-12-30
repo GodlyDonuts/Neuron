@@ -7,6 +7,7 @@ import base64
 import hashlib
 import json
 from pathlib import Path
+import re
 
 import numpy as np
 
@@ -74,25 +75,26 @@ def main():
     args.output.parent.mkdir(exist_ok=True, parents=True)
     args.output.write_text(script)
     if args.standalone:
-        demo = ROOT / "demo"
-        page = (demo / "index.html").read_text()
+        write_standalone("index.html", {"weights.js": script}, args.standalone)
+
+
+def write_standalone(filename, generated, out):
+    """Inline local assets in dependency order so the demo works as one file."""
+    demo = ROOT / "demo"
+    page = (demo / filename).read_text()
+    for css in re.findall(r'<link rel="stylesheet" href="([\w.-]+)" />', page):
         page = page.replace(
-            '<link rel="stylesheet" href="style.css" />',
-            "<style>\n" + (demo / "style.css").read_text() + "</style>",
+            f'<link rel="stylesheet" href="{css}" />',
+            "<style>\n" + (demo / css).read_text() + "</style>",
         )
-        # Move scripts to the end of the body since inline scripts cannot defer.
-        sources = {
-            "weights.js": script,
-            "inference.js": (demo / "inference.js").read_text(),
-            "app.js": (demo / "app.js").read_text(),
-        }
-        for filename in sources:
-            page = page.replace(f'<script defer src="{filename}"></script>', "")
-        embedded = "\n".join(
-            f"<script>\n{source}\n</script>" for source in sources.values()
-        )
-        args.standalone.parent.mkdir(exist_ok=True, parents=True)
-        args.standalone.write_text(page.replace("</body>", embedded + "\n</body>"))
+    # Inline scripts cannot defer. Install them after the DOM is available.
+    scripts = []
+    for src in re.findall(r'<script defer src="([\w.-]+)"></script>', page):
+        page = page.replace(f'<script defer src="{src}"></script>', "")
+        source = generated[src] if src in generated else (demo / src).read_text()
+        scripts.append(f"<script>\n{source}\n</script>")
+    out.parent.mkdir(exist_ok=True, parents=True)
+    out.write_text(page.replace("</body>", "\n".join(scripts) + "\n</body>"))
 
 
 if __name__ == "__main__":
